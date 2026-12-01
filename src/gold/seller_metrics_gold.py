@@ -56,6 +56,7 @@ def transform_seller_metrics(orders,order_items,sellers):
         )
     )
 
+
     seller_metrics = seller_metrics.select(
         "seller_id",
         "seller_city",
@@ -85,9 +86,9 @@ def transform_seller_metrics(orders,order_items,sellers):
         )
     )
     #add seller rank based on total sales
-    windowSpec = Window.orderBy(col("total_sales").desc())
+    seller_rank_window = Window.orderBy(col("total_sales").desc())
 
-    seller_metrics = seller_metrics.withColumn("seller_rank", dense_rank().over(windowSpec))
+    seller_metrics = seller_metrics.withColumn("seller_rank", dense_rank().over(seller_rank_window))
     return seller_metrics
 
 def write_gold_seller_metrics(df):
