@@ -1,5 +1,3 @@
-
-print(">>> bronze_loader.py is running")
 from pathlib import Path
 from pyspark.sql import SparkSession
 from src.config.datasets import DATASETS
