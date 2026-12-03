@@ -1,1 +1,6 @@
-pytest
+#needed to run pipeline
+pyspark
+pandas
+numpy
+pyarrow
+openpyxl

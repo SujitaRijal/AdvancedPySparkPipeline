@@ -4,9 +4,14 @@ from src.config.datasets import DATASETS
 
 
 def get_spark_session():
-    return(
-        SparkSession.builder.appName("Bronze layer Ingestion").getOrCreate()
+    return (
+        SparkSession.builder
+        .appName("Bronze layer Ingestion")
+        .config("spark.driver.memory", "1g")
+        .config("spark.sql.shuffle.partitions", "50")
+        .getOrCreate()
     )
+
 #Instead of spark=sparksession.builder... everywhere, we create one reusable function, so later we can use it
 def load_to_bronze(
         spark,
@@ -25,8 +30,8 @@ def load_to_bronze(
         .option("multiline", True)
         .csv(str(input_file))
     )
-    record_count = df.count()
-    print(f"Records loaded: {record_count}")
+    # record_count = df.count()
+    # print(f"Records loaded: {record_count}")
 
     (
         df.write
