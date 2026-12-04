@@ -25,7 +25,7 @@ def write_silver_sellers(df):
     )
     print(f"Silver sellers written successfully!")
 
-def run_silver_sellers_pipeline():
+def run_sellers_silver_pipeline():
     spark = get_spark_session()
     bronze_sellers = read_bronze_sellers(spark)
     print("\nBronze Schema")
@@ -39,4 +39,4 @@ def run_silver_sellers_pipeline():
     spark.stop()
 
 if __name__=="__main__":
-    run_silver_sellers_pipeline()
+    run_sellers_silver_pipeline()
