@@ -9,13 +9,15 @@ from pyspark.sql.functions import (
     countDistinct,
     round,
     lag,
-    lead,
 )
 from pyspark.sql.window import Window
 
 def get_spark_session():
     return(
-        SparkSession.builder.appName("Gold Layer - Sales Summary").getOrCreate()
+        SparkSession.builder.appName("Gold Layer - Sales Summary")
+        .config("spark.driver.memory", "2g")
+        .config("spark.sql.shuffle.partitions","50")
+        .getOrCreate()
     )
 
 def read_silver_orders(spark):
@@ -142,7 +144,6 @@ def run_sales_summary_gold_pipeline():
     payments = read_silver_payments(spark)
     sales_summary = transform_sales_summary(orders,order_items,payments)
     sales_summary.printSchema()
-    sales_summary.show(5)
     write_gold_sales_summary(sales_summary)
    
     spark.stop()

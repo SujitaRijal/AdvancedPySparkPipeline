@@ -17,7 +17,10 @@ from pyspark.sql.window import Window
 
 def get_spark_session():
     return(
-        SparkSession.builder.appName("Gold layer - Product Metrics").getOrCreate()
+        SparkSession.builder.appName("Gold layer - Product Metrics")
+        .config("spark.driver.memory", "2g")
+        .config("spark.sql.shuffle.partitions","50")
+        .getOrCreate()
     )
 
 def read_silver_order_items(spark):
@@ -132,7 +135,6 @@ def run_product_metrics_gold_pipeline():
     translation=read_silver_product_translation(spark)
     product_metrics = transform_product_metrics(customers,orders,order_items,products,translation)
     product_metrics.printSchema()
-    product_metrics.show(5,truncate=False)
     write_gold_product_metrics(product_metrics)
     spark.stop()
 
