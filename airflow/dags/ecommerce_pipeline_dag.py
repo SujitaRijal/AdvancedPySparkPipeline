@@ -62,3 +62,4 @@ with DAG(
     silver_orders >> silver_payments
     bronze  >> silver_products_translation
     silver_orders >> silver_order_reviews
+    
