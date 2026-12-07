@@ -1,6 +1,6 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
-from src.utils.data_quality import check_row_count
+from src.utils.data_quality import check_row_count,check_nulls
 
 def get_spark_session():
     return(
@@ -42,6 +42,14 @@ def run_silver_category_translation_pipeline():
     silver_cat_translation = transform_category_translation(bronze_cat_translation)
     check_row_count(
         silver_cat_translation,
+        "Silver Category Translation"
+    )
+    check_nulls(
+        silver_cat_translation,
+        [
+          "product_category_name",
+          "product_category_name_english"  
+        ],
         "Silver Category Translation"
     )
     print("\nSilver Schema")

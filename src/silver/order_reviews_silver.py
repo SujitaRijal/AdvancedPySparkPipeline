@@ -1,6 +1,6 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
-from src.utils.data_quality import check_row_count
+from src.utils.data_quality import check_row_count,check_nulls
 from pyspark.sql.functions import col, to_timestamp
 
 def get_spark_session():
@@ -83,6 +83,14 @@ def run_silver_order_reviews_pipeline():
     check_row_count(
         silver_order_reviews,
         "Silver Order Reviews"
+    )
+    check_nulls(
+        silver_order_reviews,
+        [
+            "review_id",
+            "order_id"
+        ],
+        "Silver Order reviews"
     )
     print("\nSilver Schema")
     silver_order_reviews.printSchema()

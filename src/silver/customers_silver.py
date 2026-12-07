@@ -1,7 +1,7 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import trim, col
-from src.utils.data_quality import check_row_count
+from src.utils.data_quality import check_row_count,check_nulls
 
 def get_spark_session():
     return(
@@ -41,6 +41,14 @@ def run_customers_silver_pipeline():
     silver_customers = transform_customers(bronze_customers)
     check_row_count(
         silver_customers,
+        "Silver Customers"
+    )
+    check_nulls(
+        silver_customers,
+        [
+            "customer_id",
+            "customer_unique_id"
+        ],
         "Silver Customers"
     )
     print("\n Silver Schema")
