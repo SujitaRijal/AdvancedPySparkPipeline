@@ -1,7 +1,7 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import trim, col
-from src.utils.data_quality import check_row_count,check_nulls
+from src.utils.data_quality import check_row_count,check_nulls,check_duplicates
 
 def get_spark_session():
     return(
@@ -48,6 +48,13 @@ def run_customers_silver_pipeline():
         [
             "customer_id",
             "customer_unique_id"
+        ],
+        "Silver Customers"
+    )
+    check_duplicates(
+        silver_customers,
+        [
+            "customer_id"
         ],
         "Silver Customers"
     )

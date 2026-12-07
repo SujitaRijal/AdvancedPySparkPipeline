@@ -1,7 +1,7 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, to_timestamp
-from src.utils.data_quality import check_row_count,check_nulls
+from src.utils.data_quality import check_row_count,check_nulls,check_duplicates
 
 def get_spark_session():
     return (
@@ -86,6 +86,13 @@ def run_orders_silver_pipeline():
         [
             "order_id",
             "customer_id"
+        ],
+        "Silver Orders"
+    )
+    check_duplicates(
+        silver_orders,
+        [
+         "order_id"   
         ],
         "Silver Orders"
     )

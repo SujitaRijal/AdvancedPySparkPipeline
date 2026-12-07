@@ -55,3 +55,37 @@ def check_nulls(df: DataFrame, columns: list, dataset_name: str):
             raise ValueError(
                 f"{dataset_name} contains {null_count} null values in {column}"
             )
+
+
+def check_duplicates(
+        df: DataFrame,
+        columns: list,
+        dataset_name: str
+):
+    """
+    Checks duplicate records based on specified columns.
+
+    Parameters:
+        df: Spark DataFrame
+        columns: Columns used to identify duplicates
+        dataset_name: Dataset name for logging
+
+    Raises:
+        ValueError: If duplicate records are found.
+    """
+
+    duplicate_count = (
+        df.groupBy(columns)
+        .count()
+        .filter("count > 1")
+        .count()
+    )
+
+    print(
+        f"{dataset_name} duplicate count :{duplicate_count}"
+    )
+
+    if duplicate_count > 0:
+        raise ValueError(
+            f"{dataset_name} contains {duplicate_count} duplicate records"
+        )

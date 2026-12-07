@@ -1,6 +1,6 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
-from src.utils.data_quality import check_row_count,check_nulls
+from src.utils.data_quality import check_row_count,check_nulls,check_duplicates
 
 def get_spark_session():
     return(
@@ -49,6 +49,13 @@ def run_silver_category_translation_pipeline():
         [
           "product_category_name",
           "product_category_name_english"  
+        ],
+        "Silver Category Translation"
+    )
+    check_duplicates(
+        silver_cat_translation,
+        [
+            "product_category_name"
         ],
         "Silver Category Translation"
     )

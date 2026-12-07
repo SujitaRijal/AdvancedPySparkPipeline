@@ -1,7 +1,7 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col
-from src.utils.data_quality import check_row_count,check_nulls
+from src.utils.data_quality import check_row_count,check_nulls,check_duplicates
 
 def get_spark_session():
     return(
@@ -85,6 +85,14 @@ def run_payments_silver_pipeline():
         [
             "order_id",
             "payment_value"
+        ],
+        "Silver Payments"
+    )
+    check_duplicates(
+        silver_payments,
+        [
+            "order_id",
+            "payment_sequential"
         ],
         "Silver Payments"
     )
