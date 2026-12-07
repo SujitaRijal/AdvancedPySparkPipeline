@@ -1,7 +1,7 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, to_timestamp
-
+from src.utils.data_quality import check_row_count
 
 def get_spark_session():
     return (
@@ -68,11 +68,19 @@ def run_orders_silver_pipeline():
 
     bronze_orders = read_bronze_orders(spark)
     customers = read_silver_customers(spark)
+    check_row_count(
+        bronze_orders,
+        "Bronze Orders"
+    )
     validate_customer_references(bronze_orders,customers)
     print("\n Bronze Schema")
     bronze_orders.printSchema()
 
     silver_orders = transform_orders(bronze_orders)
+    check_row_count(
+        silver_orders,
+        "Silver Orders"
+    )
     print("\n Silver Schema")
     silver_orders.printSchema()
 
