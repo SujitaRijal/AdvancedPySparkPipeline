@@ -1,5 +1,7 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
+from src.utils.data_quality import check_row_count,check_nulls,check_duplicates
+from pyspark.sql.functions import col
 
 def get_spark_session():
     return(
@@ -13,7 +15,12 @@ def read_bronze_sellers(spark):
     return df
 
 def transform_sellers(df):
-    return df
+    return (
+        df.withColumn(
+            "seller_zip_code_prefix",
+            col("seller_zip_code_prefix").cast("integer")
+        )
+    )
 
 def write_silver_sellers(df):
     silver_path = Path("data/silver/sellers")
@@ -28,10 +35,33 @@ def write_silver_sellers(df):
 def run_sellers_silver_pipeline():
     spark = get_spark_session()
     bronze_sellers = read_bronze_sellers(spark)
+    check_row_count(
+        bronze_sellers,
+        "Bronze Sellers"
+    )
     print("\nBronze Schema")
     bronze_sellers.printSchema()
 
     silver_sellers = transform_sellers(bronze_sellers)
+    check_row_count(
+        silver_sellers,
+        "Silver Sellers"
+    )
+    check_nulls(
+        silver_sellers,
+        [
+            "seller_id",
+            "seller_zip_code_prefix"
+        ],
+        "Silver Sellers"
+    )
+    check_duplicates(
+        silver_sellers,
+        [
+            "seller_id"
+        ],
+        "Silver Sellers"
+    )
     print("\nSilver Schema")
     silver_sellers.printSchema()
 

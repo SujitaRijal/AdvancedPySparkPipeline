@@ -1,6 +1,6 @@
 from airflow import DAG
 from airflow.operators.python import PythonOperator
-from datetime import datetime
+from datetime import datetime, timedelta
 from src.ingestion.bronze_loader import run_bronze_pipeline
 from src.silver.customers_silver import run_customers_silver_pipeline
 from src.silver.orders_silver import run_orders_silver_pipeline
@@ -14,9 +14,19 @@ from src.gold.sales_summary_gold import run_sales_summary_gold_pipeline
 from src.gold.customer_metrics_gold import run_customer_metrics_gold_pipeline
 from src.gold.product_metrics_gold import run_product_metrics_gold_pipeline
 from src.gold.seller_metrics_gold import run_seller_metrics_gold_pipeline
+from src.utils.notifications import email_failure_callback
+
+default_args = {
+    "owner" : "Sujita Rijal",
+    "retries": 2,
+    "retry_delay": timedelta(minutes=5),
+    "execution_timeout": timedelta(minutes=30),
+    "on_failure_callback" : email_failure_callback,
+}
 
 with DAG(
     dag_id = "ecommerce_pipeline",
+    default_args = default_args,
     start_date = datetime(2026,12,2),
     schedule = None,
     catchup = False,

@@ -1,6 +1,7 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col
+from src.utils.data_quality import check_row_count,check_nulls,check_duplicates,check_non_negative
 
 def get_spark_session():
     return(
@@ -65,12 +66,41 @@ def write_silver_payments(df):
 def run_payments_silver_pipeline():
     spark = get_spark_session()
     bronze_payments = read_bronze_payments(spark)
+    check_row_count(
+        bronze_payments,
+        "Bronze Payments"
+    )
     orders = read_silver_orders(spark)
     validate_order_references(bronze_payments,orders)
     print("\nBronze Schema")
     bronze_payments.printSchema()
 
     silver_payments = transform_payments(bronze_payments)
+    check_row_count(
+        silver_payments,
+        "Silver Payments"
+    )
+    check_nulls(
+        silver_payments,
+        [
+            "order_id",
+            "payment_value"
+        ],
+        "Silver Payments"
+    )
+    check_duplicates(
+        silver_payments,
+        [
+            "order_id",
+            "payment_sequential"
+        ],
+        "Silver Payments"
+    )
+    check_non_negative(
+        silver_payments,
+        "payment_value",
+        "Silver Payments"
+    )
     print("\nSilver Schema")
     silver_payments.printSchema()
 

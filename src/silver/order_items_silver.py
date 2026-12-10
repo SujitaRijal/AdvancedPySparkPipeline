@@ -1,6 +1,7 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, to_timestamp
+from src.utils.data_quality import check_row_count,check_nulls,check_duplicates,check_positive,check_non_negative
 
 def get_spark_session():
     return(
@@ -119,6 +120,10 @@ def run_order_items_silver_pipeline():
     orders = read_silver_orders(spark)
     products = read_silver_products(spark)
     sellers = read_silver_sellers(spark)
+    check_row_count(
+        bronze_order_items,
+        "Bronze Order Items"
+    )
     validate_order_references(bronze_order_items,orders)
     validate_product_references(bronze_order_items,products)
     validate_seller_references(bronze_order_items,sellers)
@@ -126,6 +131,38 @@ def run_order_items_silver_pipeline():
     bronze_order_items.printSchema()
 
     silver_order_items = transform_order_items(bronze_order_items)
+    check_row_count(
+        silver_order_items,
+        "Silver Order Items"
+    )
+    check_nulls(
+        silver_order_items,
+        [
+            "order_id",
+            "order_item_id",
+            "product_id",
+            "seller_id"
+        ],
+        "Silver Order Items"
+    )
+    check_duplicates(
+        silver_order_items,
+        [
+           "order_id",
+           "order_item_id" 
+        ],
+        "Silver Order Items"
+    )
+    check_positive(
+        silver_order_items,
+        "price",
+        "Silver Order Items"
+    )
+    check_non_negative(
+        silver_order_items,
+        "freight_value",
+        "Silver Order Items"
+    )
     print("\n Silver Schema")
     silver_order_items.printSchema()
 

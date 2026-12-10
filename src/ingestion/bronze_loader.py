@@ -24,7 +24,7 @@ def load_to_bronze(
     df = ( 
         spark.read
         .option("header", True)
-        .option("inferSchema", True)
+        # .option("inferSchema", True)
         .option("quote", '"')
         .option("escape", '"')
         .option("multiline", True)

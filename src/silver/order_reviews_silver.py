@@ -1,10 +1,17 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
+from src.utils.data_quality import check_row_count,check_nulls,check_duplicates,check_range
+from pyspark.sql.functions import col, to_timestamp
 
 def get_spark_session():
     return(
         SparkSession.builder.appName("Silver Layer - Order Reviews").getOrCreate()
     )
+
+TIMESTAMP_COLUMNS = [
+    "review_creation_date",
+    "review_answer_timestamp",
+]
 
 def read_bronze_order_reviews(spark):
     bronze_path = Path("data/bronze/reviews")
@@ -36,6 +43,18 @@ def validate_order_references(order_reviews,orders):
 
 
 def transform_order_reviews(df):
+    for column_name in TIMESTAMP_COLUMNS:
+        df = df.withColumn(
+            column_name, 
+            to_timestamp(
+                col(column_name),
+                "yyyy-MM-dd HH:mm:ss"
+            )
+        )
+    df = df.withColumn(
+            "review_score",
+            col("review_score").cast("integer")
+    )
     return df
 
 def write_silver_order_reviews(df):
@@ -51,12 +70,43 @@ def write_silver_order_reviews(df):
 def run_silver_order_reviews_pipeline():
     spark = get_spark_session()
     bronze_order_reviews = read_bronze_order_reviews(spark)
+    check_row_count(
+        bronze_order_reviews,
+        "Bronze Order Reviews"
+    )
     orders = read_silver_orders(spark)
     validate_order_references(bronze_order_reviews,orders)
     print("\nBronze Schema")
     bronze_order_reviews.printSchema()
 
     silver_order_reviews = transform_order_reviews(bronze_order_reviews)
+    check_row_count(
+        silver_order_reviews,
+        "Silver Order Reviews"
+    )
+    check_nulls(
+        silver_order_reviews,
+        [
+            "review_id",
+            "order_id"
+        ],
+        "Silver Order reviews"
+    )
+    check_duplicates(
+        silver_order_reviews,
+        [
+            "review_id",
+            "order_id"
+        ],
+        "Silver Order Reviews"
+    )
+    check_range(
+        silver_order_reviews,
+        "review_score",
+        1,
+        5,
+        "Silver Order Reviews"
+    )
     print("\nSilver Schema")
     silver_order_reviews.printSchema()
 
