@@ -1,6 +1,6 @@
-#needed for develop/test
+# needed for develop/test
 pytest
 pytest-cov
-black
+black==24.10.0
 flake8
-isort
+isort==5.13.2

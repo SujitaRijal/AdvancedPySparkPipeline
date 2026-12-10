@@ -1,21 +1,17 @@
 import os
+import sys
 
-os.environ["PYSPARK_PYTHON"] = r"C:\Users\LENOVO\Desktop\AdvancedPySparkPipeline\.venv\Scripts\python.exe"
-os.environ["PYSPARK_DRIVER_PYTHON"] = r"C:\Users\LENOVO\Desktop\AdvancedPySparkPipeline\.venv\Scripts\python.exe"
 from src.gold.sales_summary_gold import transform_sales_summary
 
+os.environ["PYSPARK_PYTHON"] = sys.executable
+os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
+
+
 def test_sales_summary_transformation(
-        spark,
-        sample_orders,
-        sample_order_items,
-        sample_payments
+    spark, sample_orders, sample_order_items, sample_payments
 ):
 
-    result = transform_sales_summary(
-        sample_orders,
-        sample_order_items,
-        sample_payments
-    )
+    result = transform_sales_summary(sample_orders, sample_order_items, sample_payments)
 
     assert result.count() == 1
     row = result.collect()[0]
@@ -36,6 +32,6 @@ def test_sales_summary_transformation(
         "previous_day_revenue",
         "revenue_growth",
         "cumulative_revenue",
-        "7_day_avg_revenue"
+        "7_day_avg_revenue",
     }
     assert set(result.columns) == expected_columns
