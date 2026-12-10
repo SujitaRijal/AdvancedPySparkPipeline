@@ -1,4 +1,5 @@
 import os
+
 from src.gold.sales_summary_gold import transform_sales_summary
 
 os.environ["PYSPARK_PYTHON"] = (
