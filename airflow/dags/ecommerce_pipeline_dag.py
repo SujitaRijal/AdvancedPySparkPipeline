@@ -14,21 +14,7 @@ from src.gold.sales_summary_gold import run_sales_summary_gold_pipeline
 from src.gold.customer_metrics_gold import run_customer_metrics_gold_pipeline
 from src.gold.product_metrics_gold import run_product_metrics_gold_pipeline
 from src.gold.seller_metrics_gold import run_seller_metrics_gold_pipeline
-
-from airflow.utils.context import Context
-
-
-def task_failure_alert(context: Context):
-    task_instance = context["task_instance"]
-    dag_id = context["dag"].dag_id
-    task_id = task_instance.task_id
-    print(
-        f"""
-        TASK FAILED
-        DAG : {dag_id}
-        TASK : {task_id}
-        """
-    )
+from src.utils.notifications import task_failure_alert
 
 default_args = {
     "owner" : "Sujita Rijal",
