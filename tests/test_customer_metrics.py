@@ -1,25 +1,23 @@
 from src.gold.customer_metrics_gold import transform_customer_metrics
 
+
 def test_customer_metrics_transformation(
-        sample_customers,
-        sample_customer_orders,
-        sample_customer_order_items,
-        sample_customer_payments
+    sample_customers,
+    sample_customer_orders,
+    sample_customer_order_items,
+    sample_customer_payments,
 ):
 
     result = transform_customer_metrics(
         sample_customers,
         sample_customer_orders,
         sample_customer_order_items,
-        sample_customer_payments
+        sample_customer_payments,
     )
     assert result.count() == 2
-    rows = {
-        row.customer_unique_id :row
-        for row in result.collect()
-    }
+    rows = {row.customer_unique_id: row for row in result.collect()}
 
-    #customer U1 validation
+    # customer U1 validation
     assert rows["U1"].total_orders == 2
     assert rows["U1"].total_items_bought == 3
     assert rows["U1"].total_product_sales == 350.0
@@ -48,6 +46,6 @@ def test_customer_metrics_transformation(
         "customer_rank",
         "customer_lifetime_days",
         "avg_items_per_order",
-        "customer_segment"
+        "customer_segment",
     }
     assert set(result.columns) == expected_columns

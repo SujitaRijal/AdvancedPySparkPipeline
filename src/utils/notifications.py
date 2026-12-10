@@ -1,7 +1,6 @@
 from airflow.models import Variable
 from airflow.providers.smtp.notifications.smtp import send_smtp_notification
 
-
 ALERT_EMAIL = Variable.get("ALERT_EMAIL")
 
 
@@ -26,5 +25,3 @@ def email_failure_callback(context):
     Sends an email notification when a task fails.
     """
     smtp_callback(context)
-
-    

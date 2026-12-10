@@ -1,5 +1,6 @@
 from pyspark.sql import DataFrame
-from pyspark.sql.functions import col,when,count
+from pyspark.sql.functions import col, count, when
+
 
 def check_row_count(df: DataFrame, dataset_name: str) -> int:
     """
@@ -18,10 +19,9 @@ def check_row_count(df: DataFrame, dataset_name: str) -> int:
     row_count = df.count()
     print(f"{dataset_name} row count :{row_count}")
     if row_count == 0:
-        raise ValueError(
-            f"{dataset_name} contains no records"
-        )
+        raise ValueError(f"{dataset_name} contains no records")
     return row_count
+
 
 def check_nulls(df: DataFrame, columns: list, dataset_name: str):
     """
@@ -37,9 +37,7 @@ def check_nulls(df: DataFrame, columns: list, dataset_name: str):
     null_counts = (
         df.select(
             [
-                count(
-                    when(col(column).isNull(),column)
-                ).alias(column)
+                count(when(col(column).isNull(), column)).alias(column)
                 for column in columns
             ]
         )
@@ -48,20 +46,14 @@ def check_nulls(df: DataFrame, columns: list, dataset_name: str):
     )
 
     for column, null_count in null_counts.items():
-        print(
-            f"{dataset_name} - {column} null count:{null_count}"
-        )
+        print(f"{dataset_name} - {column} null count:{null_count}")
         if null_count > 0:
             raise ValueError(
                 f"{dataset_name} contains {null_count} null values in {column}"
             )
 
 
-def check_duplicates(
-        df: DataFrame,
-        columns: list,
-        dataset_name: str
-):
+def check_duplicates(df: DataFrame, columns: list, dataset_name: str):
     """
     Checks duplicate records based on specified columns.
 
@@ -74,115 +66,71 @@ def check_duplicates(
         ValueError: If duplicate records are found.
     """
 
-    duplicate_count = (
-        df.groupBy(columns)
-        .count()
-        .filter("count > 1")
-        .count()
-    )
+    duplicate_count = df.groupBy(columns).count().filter("count > 1").count()
 
-    print(
-        f"{dataset_name} duplicate count :{duplicate_count}"
-    )
+    print(f"{dataset_name} duplicate count :{duplicate_count}")
 
     if duplicate_count > 0:
-        raise ValueError(
-            f"{dataset_name} contains {duplicate_count} duplicate records"
-        )
+        raise ValueError(f"{dataset_name} contains {duplicate_count} duplicate records")
 
-def check_range(
-        df:DataFrame,
-        column: str,
-        min_value,
-        max_value,
-        dataset_name: str
-):
+
+def check_range(df: DataFrame, column: str, min_value, max_value, dataset_name: str):
     """
     Checks whether the values are within a specified range
     """
 
-    invalid_count = (
-        df.filter(
-            (col(column) < min_value) |
-            (col(column) > max_value)
-        )
-        .count()
-    )
-    print(
-        f"{dataset_name}-{column} invalid range count: {invalid_count}"
-    )
+    invalid_count = df.filter(
+        (col(column) < min_value) | (col(column) > max_value)
+    ).count()
+    print(f"{dataset_name}-{column} invalid range count: {invalid_count}")
 
     if invalid_count > 0:
         raise ValueError(
-            f"{dataset_name}: {column} contains {invalid_count} values outside [{min_value},{max_value}]"
+            f"{dataset_name}: {column} contains {invalid_count} values "
+            f"outside [{min_value}, {max_value}]"
         )
 
-def check_non_negative(
-        df: DataFrame,
-        column: str,
-        dataset_name: str
-):
+
+def check_non_negative(df: DataFrame, column: str, dataset_name: str):
     """
     Checks whether values are non-negative
     """
 
-    invalid_count = (
-        df.filter(col(column) < 0)
-        .count()
-    )
+    invalid_count = df.filter(col(column) < 0).count()
 
-    print(
-        f"{dataset_name} - {column} negative count: {invalid_count}"
-    )
+    print(f"{dataset_name} - {column} negative count: {invalid_count}")
 
     if invalid_count > 0:
         raise ValueError(
             f"{dataset_name}: {column} contains {invalid_count} negative values"
         )
 
-def check_positive(
-        df: DataFrame,
-        column: str,
-        dataset_name: str
-):
+
+def check_positive(df: DataFrame, column: str, dataset_name: str):
     """
     Checks whether values are strictly positive
     """
 
-    invalid_count = (
-        df.filter(col(column) <= 0)
-        .count()
-    )
+    invalid_count = df.filter(col(column) <= 0).count()
 
-    print(
-        f"{dataset_name} - {column} non-positive count: {invalid_count}"
-    )
+    print(f"{dataset_name} - {column} non-positive count: {invalid_count}")
 
     if invalid_count > 0:
         raise ValueError(
             f"{dataset_name}: {column} contains {invalid_count} non-positive values"
         )
 
+
 def check_date_order(
-    df: DataFrame,
-    start_column: str,
-    end_column: str,
-    dataset_name: str
+    df: DataFrame, start_column: str, end_column: str, dataset_name: str
 ):
     """
     Checks whether end date occurs after start date.
     """
 
-    invalid_count = (
-        df.filter(
-            col(end_column) < col(start_column)
-        )
-        .count()
-    )
+    invalid_count = df.filter(col(end_column) < col(start_column)).count()
 
-    print(
-        f"{dataset_name} - invalid date order count: {invalid_count}"
-    )
+    print(f"{dataset_name} - invalid date order count: {invalid_count}")
 
     if invalid_count > 0:
         raise ValueError(
