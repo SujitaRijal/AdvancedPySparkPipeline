@@ -1,13 +1,10 @@
 import os
+import sys
 
 from src.gold.sales_summary_gold import transform_sales_summary
 
-os.environ["PYSPARK_PYTHON"] = (
-    r"C:\Users\LENOVO\Desktop\AdvancedPySparkPipeline\.venv\Scripts\python.exe"
-)
-os.environ["PYSPARK_DRIVER_PYTHON"] = (
-    r"C:\Users\LENOVO\Desktop\AdvancedPySparkPipeline\.venv\Scripts\python.exe"
-)
+os.environ["PYSPARK_PYTHON"] = sys.executable
+os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
 
 
 def test_sales_summary_transformation(
