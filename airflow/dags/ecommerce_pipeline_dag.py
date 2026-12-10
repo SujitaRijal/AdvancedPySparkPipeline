@@ -14,14 +14,14 @@ from src.gold.sales_summary_gold import run_sales_summary_gold_pipeline
 from src.gold.customer_metrics_gold import run_customer_metrics_gold_pipeline
 from src.gold.product_metrics_gold import run_product_metrics_gold_pipeline
 from src.gold.seller_metrics_gold import run_seller_metrics_gold_pipeline
-from src.utils.notifications import task_failure_alert
+from src.utils.notifications import email_failure_callback
 
 default_args = {
     "owner" : "Sujita Rijal",
     "retries": 2,
     "retry_delay": timedelta(minutes=5),
     "execution_timeout": timedelta(minutes=30),
-    "on_failure_callback" : task_failure_alert,
+    "on_failure_callback" : email_failure_callback,
 }
 
 with DAG(

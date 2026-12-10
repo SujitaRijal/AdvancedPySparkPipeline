@@ -1,17 +1,30 @@
-from airflow.utils.context import Context
+from airflow.models import Variable
+from airflow.providers.smtp.notifications.smtp import send_smtp_notification
 
-def task_failure_alert(context: Context):
-    task_instance = context["task_instance"]
-    dag_id = context["dag"].dag_id
-    task_id = task_instance.task_id
-    exception = context.get("exception")
 
-    print(
-        f"""
-        TASK FAILED
+ALERT_EMAIL = Variable.get("ALERT_EMAIL")
 
-        DAG: {dag_id}
-        TASK: {task_id}
-        ERROR: {exception}
-        """
-    )
+
+smtp_callback = send_smtp_notification(
+    to=ALERT_EMAIL,
+    subject="Airflow Task Failed: {{ ti.task_id }}",
+    html_content="""
+        <h2>E-commerce Pipeline Failed</h2>
+
+        <p><b>DAG:</b> {{ dag.dag_id }}</p>
+        <p><b>Task:</b> {{ ti.task_id }}</p>
+        <p><b>Execution Date:</b> {{ ds }}</p>
+        <p><b>Exception:</b> {{ exception }}</p>
+
+        <p>Please check Airflow logs for more details.</p>
+    """,
+)
+
+
+def email_failure_callback(context):
+    """
+    Sends an email notification when a task fails.
+    """
+    smtp_callback(context)
+
+    
