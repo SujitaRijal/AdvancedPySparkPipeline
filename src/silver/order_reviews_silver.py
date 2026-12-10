@@ -1,6 +1,6 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
-from src.utils.data_quality import check_row_count,check_nulls,check_duplicates
+from src.utils.data_quality import check_row_count,check_nulls,check_duplicates,check_range
 from pyspark.sql.functions import col, to_timestamp
 
 def get_spark_session():
@@ -98,6 +98,13 @@ def run_silver_order_reviews_pipeline():
             "review_id",
             "order_id"
         ],
+        "Silver Order Reviews"
+    )
+    check_range(
+        silver_order_reviews,
+        "review_score",
+        1,
+        5,
         "Silver Order Reviews"
     )
     print("\nSilver Schema")

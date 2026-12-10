@@ -1,7 +1,7 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col
-from src.utils.data_quality import check_row_count,check_nulls,check_duplicates
+from src.utils.data_quality import check_row_count,check_nulls,check_duplicates,check_non_negative
 
 def get_spark_session():
     return(
@@ -78,6 +78,26 @@ def run_products_silver_pipeline():
         [
             "product_id"
         ],
+        "Silver Products"
+    )
+    check_non_negative(
+        silver_products,
+        "product_weight_g",
+        "Silver Products"
+    )
+    check_non_negative(
+        silver_products,
+        "product_length_cm",
+        "Silver Products"
+    )
+    check_non_negative(
+        silver_products,
+        "product_height_cm",
+        "Silver Products"
+    )
+    check_non_negative(
+        silver_products,
+        "product_width_cm",
         "Silver Products"
     )
     print("\nSilver Schema")

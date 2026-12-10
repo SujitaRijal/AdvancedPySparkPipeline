@@ -1,7 +1,7 @@
 from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, to_timestamp
-from src.utils.data_quality import check_row_count,check_nulls,check_duplicates
+from src.utils.data_quality import check_row_count,check_nulls,check_duplicates,check_positive,check_non_negative
 
 def get_spark_session():
     return(
@@ -151,6 +151,16 @@ def run_order_items_silver_pipeline():
            "order_id",
            "order_item_id" 
         ],
+        "Silver Order Items"
+    )
+    check_positive(
+        silver_order_items,
+        "price",
+        "Silver Order Items"
+    )
+    check_non_negative(
+        silver_order_items,
+        "freight_value",
         "Silver Order Items"
     )
     print("\n Silver Schema")
