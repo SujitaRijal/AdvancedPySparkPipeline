@@ -1,0 +1,40 @@
+name: Airflow Integration test
+
+on:
+  push:
+    branches:
+      - main
+      - feature/*
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker images
+        run: docker compose -f docker-compose.yaml build
+
+      - name: Start Airflow services
+        run: docker compose -f docker-compose.yaml up -d
+
+      - name: List running containers
+        run: docker compose -f docker-compose.yaml ps
+
+      - name: Wait for Airflow services
+        run: sleep 30
+
+      - name: Verify DAG is loaded
+        run: |
+          docker compose -f docker-compose.yaml exec -T airflow-apiserver \
+          airflow dags list | grep ecommerce_pipeline
+
+      - name: Stop Airflow services
+        if: always()
+        run: docker compose -f docker-compose.yaml down -v
